@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,6 +14,7 @@ public class Unit : MonoBehaviour
     public int attackPower;
     public int magicPower;
     public int speed;
+    public int def;
 
     // Combat values
     public float accuracy;
@@ -27,10 +29,22 @@ public class Unit : MonoBehaviour
     public bool hasActed;
     public bool isDead;
 
+    // Broadcaster to update health
+    public event Action<int, int> OnHealthChanged;
+
+    void Start()
+    {
+        currentHP = maxHP;
+        currentMP = maxMP;
+        currentDEF = maxDEF;
+        OnHealthChanged?.Invoke(currentHP, maxHP);
+    }
+
     public void Damaged(int dmage)
     {
         // dmage variable makes uses of attacker's power
-        currentHP -= dmage;
+        currentHP = Mathf.Max(0, currentHP - dmage); // Stops negative HP from appearing
+        OnHealthChanged?.Invoke(currentHP, maxHP);
 
         if (currentHP <= 0)
         {
@@ -46,7 +60,8 @@ public class Unit : MonoBehaviour
     {
         if (currentHP > 0)
         {
-            currentHP += health;
+            currentHP = Mathf.Min(maxHP, currentHP + health); // Prevenets excess HP from being added to unit
+            OnHealthChanged?.Invoke(currentHP, maxHP);
         }
     }
 
@@ -68,7 +83,7 @@ public class Unit : MonoBehaviour
         // Stops unit from being 100% untouchable
         accuracy = Mathf.Clamp(accuracy, 0.1f, 0.95f);
 
-        if (accuracy < Random.Range(0f, 1f)) 
+        if (accuracy < UnityEngine.Random.Range(0.1f, 1f)) 
         {
             return true; // dodge 
         }

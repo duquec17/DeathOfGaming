@@ -1,17 +1,21 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
 using System.Linq;
+using UnityEditor.PackageManager;
+using UnityEngine;
 
 public enum CombatState { START, PLAYER_PHASE, ENEMY_PHASE, EXECUTION_PHASE, WON, LOST}
 
 public class CombatSystem : MonoBehaviour
 {
+    public CombatTextManager combatTextManager;
     public CombatState currentState;
     public CombatUI combatUI;
+
+    // event announcers
+    public event Action<CombatState> OnPhaseChanged;
+    public event Action<CombatAction, bool> OnActionExecuted;
 
     [Header("Spawn Battle Stations")]
     public Transform[] playerSpawnPoints;
@@ -24,10 +28,6 @@ public class CombatSystem : MonoBehaviour
     [Header("RunTime Active Teams")]
     [HideInInspector] public List<Unit> playerTeam = new List<Unit>();
     [HideInInspector] public List<Unit> enemyTeam = new List<Unit>();
-
-    // Character Team Names
-    public TMP_Text[] dialogueText;
-    public TMP_Text[] dialogueStats;
 
     // Used to know where to spawn units
     public Transform playerBattleStation;
@@ -64,9 +64,6 @@ public class CombatSystem : MonoBehaviour
             {
                 playerTeam.Add(unitInfo);
             }
-
-            dialogueText[i].text = unitInfo.unitName;
-            dialogueStats[i].text = $"HP: {unitInfo.currentHP}/{unitInfo.maxHP} MP: {unitInfo.currentMP}/{unitInfo.maxMP}";
         }
 
         // Spawn Enemy Units at locations
@@ -84,7 +81,12 @@ public class CombatSystem : MonoBehaviour
             }
         }
 
-        yield return new WaitForSeconds(2f);
+        if (combatTextManager != null)
+        {
+            combatTextManager.InitializeStatusUI();
+        }
+
+        yield return new WaitForSeconds(2f); // Waits a bit before player phase
 
         ChangeState(CombatState.PLAYER_PHASE);
     }
@@ -92,6 +94,7 @@ public class CombatSystem : MonoBehaviour
     public void ChangeState(CombatState newState)
     {
         currentState = newState;
+        OnPhaseChanged?.Invoke(currentState); // Broadcast the new phase to all listeners
 
         switch (currentState)
         {
@@ -244,13 +247,21 @@ public class CombatSystem : MonoBehaviour
         ChangeState(CombatState.PLAYER_PHASE);
     }
 
+    public void updateStatus()
+    {
+        
+    }
+
     private void PerformAction(CombatAction action)
     {
+        bool wasDodged = false;
+
         switch (action.actionType)
         {
             case "Attack":
                 if (action.target.DodgeChance(action.target.speed))
                 {
+                    wasDodged = true;
                     Debug.Log($"{action.target.unitName} dodged {action.actor.unitName}");
                 }
                 else
@@ -268,6 +279,9 @@ public class CombatSystem : MonoBehaviour
                 action.target.DefBuff(action.actor.magicPower);
                 break;
         }
+
+        // Broadcast the completed action and whether it missed
+        OnActionExecuted?.Invoke(action, wasDodged);
     }
 
     bool CheckForBattleEnd()

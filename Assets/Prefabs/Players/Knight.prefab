@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4427123786930450912}
   - component: {fileID: 9076571883270801162}
   m_Layer: 0
-  m_Name: TBCHuman
+  m_Name: Knight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45,18 +45,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b863741d95839a0409813cc71be80ef0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitName: Spirit Terror
+  unitName: Knight
   unitLevel: 1
   isPlayerTeam: 1
   attackPower: 10
-  magicPower: 30
-  speed: 5
-  maxHP: 75
-  currentHP: 50
-  maxMP: 40
-  currentMP: 40
-  maxDEF: 0
-  currentDEF: 0
+  magicPower: 10
+  speed: 10
+  maxHP: 100
+  currentHP: 100
+  maxMP: 20
+  currentMP: 20
   hasActed: 0
   isDead: 0
 --- !u!1 &9188979259319125266
@@ -70,7 +68,7 @@ GameObject:
   - component: {fileID: 3940212211310210089}
   - component: {fileID: 2010444731332427823}
   m_Layer: 0
-  m_Name: Human
+  m_Name: Knight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -132,7 +130,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: ac8cbd739b97d6d4e87846f4cbd1f123, type: 3}
+  m_Sprite: {fileID: 1062760858, guid: ead656bbe32455b4486d28edcc600d1c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 1
   m_FlipY: 0
