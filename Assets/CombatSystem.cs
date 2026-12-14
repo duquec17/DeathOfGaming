@@ -266,7 +266,15 @@ public class CombatSystem : MonoBehaviour
                 }
                 else
                 {
-                    action.target.Damaged(action.actor.attackPower);
+                    if (action.actor.attackPower > action.actor.magicPower)
+                    {
+                        action.target.Damaged(action.actor.attackPower);
+                    }
+                    else 
+                    {
+                        action.target.Damaged(action.actor.magicPower);
+                    }
+
                 }
                 
                 break;
@@ -309,5 +317,26 @@ public class CombatSystem : MonoBehaviour
     private void WonPhase()
     {
         Debug.Log("Battle won");
+    }
+
+    private void Update()
+    {
+        //TestCases();
+    }
+
+    // Used for debugging and testing specific cases that take too long to setup in game
+    private void TestCases()
+    {
+        // Check to see that Won/Lost phase is working
+        if (Input.GetKeyDown(KeyCode.O))
+        {
+            Debug.Log("Auto kill enemies");
+            enemyTeam.All(u => u.isDead = true);
+            CheckForBattleEnd();
+        }
+        else if (Input.GetKeyDown(KeyCode.P)) 
+        {
+            
+        }
     }
 }

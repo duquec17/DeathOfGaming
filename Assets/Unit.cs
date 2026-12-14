@@ -51,6 +51,7 @@ public class Unit : MonoBehaviour
             isDead = true;
             if (isDead == true)
             {
+                StopAllCoroutines();
                 gameObject.SetActive(false);
             }
         }
