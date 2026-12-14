@@ -703,16 +703,22 @@ MonoBehaviour:
   - {fileID: 4673791488037579439, guid: cd33a6163150e354c8d32da7b99f5f56, type: 3}
   - {fileID: 4673791488037579439, guid: 74beb61abc20bbd4ca74a893940faa5c, type: 3}
   - {fileID: 4673791488037579439, guid: 48e83ee35f272cb4f8517f7581b31b97, type: 3}
-  enemyPrefabs:
-  - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
-  - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
-  - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
-  - {fileID: 4896456747192484834, guid: 7347dd55443c3524cbb47fa33ff17a8a, type: 3}
+  waves:
+  - waveName: 1
+    enemyPrefabs:
+    - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
+    - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
+    - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
+    - {fileID: 4896456747192484834, guid: 6cbe373f726ea104885d740920500595, type: 3}
+  - waveName: 2
+    enemyPrefabs:
+    - {fileID: 4896456747192484834, guid: 7347dd55443c3524cbb47fa33ff17a8a, type: 3}
   playerTeam: []
   enemyTeam: []
   playerBattleStation: {fileID: 1221651094}
   enemyBattleStation: {fileID: 2041984820}
   currentPlayerIndex: 0
+  currentWaveIndicator: 0
 --- !u!1 &505943193
 GameObject:
   m_ObjectHideFlags: 0
@@ -739,8 +745,8 @@ Transform:
   m_GameObject: {fileID: 505943193}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.0394, y: -2.6531, z: -0.0564}
-  m_LocalScale: {x: 18.046736, y: 1.9426366, z: 1.176903}
+  m_LocalPosition: {x: 5.1536, y: -2.6531, z: -0.0564}
+  m_LocalScale: {x: 17.817541, y: 1.9426366, z: 1.176903}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2110134927}
@@ -785,7 +791,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: -1
   m_Sprite: {fileID: -286399841, guid: ea503786a08c8d2418ad471b1366cb12, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -1034,7 +1040,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -11
+  m_SortingOrder: -3
   m_Sprite: {fileID: 21300000, guid: a55bc7c10e892b549b47ff34f7b73a6c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0

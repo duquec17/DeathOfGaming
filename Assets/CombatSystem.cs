@@ -5,7 +5,14 @@ using System.Linq;
 using UnityEditor.PackageManager;
 using UnityEngine;
 
-public enum CombatState { START, PLAYER_PHASE, ENEMY_PHASE, EXECUTION_PHASE, WON, LOST}
+public enum CombatState { START, PLAYER_PHASE, ENEMY_PHASE, EXECUTION_PHASE, NEXT_WAVE, WON, LOST}
+
+[System.Serializable]
+public class EnemyWave
+{
+    public string waveName;
+    public List<GameObject> enemyPrefabs;
+}
 
 public class CombatSystem : MonoBehaviour
 {
@@ -23,7 +30,8 @@ public class CombatSystem : MonoBehaviour
 
     [Header("Team Prefabs (Data Sources")]
     public List<GameObject> playerPrefabs;
-    public List<GameObject> enemyPrefabs;
+    public List<EnemyWave> waves;
+    //public List<GameObject> enemyPrefabs;
 
     [Header("RunTime Active Teams")]
     [HideInInspector] public List<Unit> playerTeam = new List<Unit>();
@@ -36,6 +44,7 @@ public class CombatSystem : MonoBehaviour
     // Track number of player actions
     private List<CombatAction> actionQueue = new List<CombatAction>();
     public int currentPlayerIndex;
+    public int currentWaveIndicator = 1;
 
     // Start is called before the first frame update
     void Start()
@@ -67,7 +76,9 @@ public class CombatSystem : MonoBehaviour
         }
 
         // Spawn Enemy Units at locations
-        for (int i = 0; i < enemyPrefabs.Count; i++)
+        currentWaveIndicator = 1;
+        SpawnEnemyWave(currentWaveIndicator - 1);
+        /* for (int i = 0; i < enemyPrefabs.Count; i++)
         {
             if (i >= enemySpawnPoints.Length) break;
 
@@ -80,6 +91,7 @@ public class CombatSystem : MonoBehaviour
                 enemyTeam.Add(unitInfo);
             }
         }
+        */
 
         if (combatTextManager != null)
         {
@@ -89,6 +101,37 @@ public class CombatSystem : MonoBehaviour
         yield return new WaitForSeconds(2f); // Waits a bit before player phase
 
         ChangeState(CombatState.PLAYER_PHASE);
+    }
+
+    // New wave function
+    private void SpawnEnemyWave(int waveIndex)
+    {
+        foreach (Unit oldEnemy in enemyTeam)
+        {
+            if (oldEnemy != null)
+            {
+                Destroy(oldEnemy.gameObject);
+            }
+        }
+
+        enemyTeam.Clear();
+
+        if (waveIndex < 0 || waveIndex >= waves.Count) return;
+
+        List<GameObject> wavePrefabs = waves[waveIndex].enemyPrefabs;
+
+        for (int i = 0; i <wavePrefabs.Count; i++)
+        {
+            if (i >= enemySpawnPoints.Length) break;
+
+            GameObject spawnedUnit = Instantiate(wavePrefabs[i], enemySpawnPoints[i].position, Quaternion.identity);
+            Unit unitInfo = spawnedUnit.GetComponent<Unit>();
+
+            if (unitInfo != null)
+            {
+                enemyTeam.Add(unitInfo);
+            }
+        }
     }
 
     public void ChangeState(CombatState newState)
@@ -110,6 +153,10 @@ public class CombatSystem : MonoBehaviour
                 StartCoroutine(ExecutionPhase());
                 break;
 
+            case CombatState.NEXT_WAVE:
+                StartCoroutine(TransitionToNextWave());
+                break;
+
             case CombatState.WON:
                 WonPhase();
                 break;
@@ -118,6 +165,19 @@ public class CombatSystem : MonoBehaviour
                 LostPhase();
                 break;
         }
+    }
+
+    IEnumerator TransitionToNextWave()
+    {
+        actionQueue.Clear();
+        currentWaveIndicator++;
+        Debug.Log($"Wave {currentWaveIndicator} incoming");
+
+        yield return new WaitForSeconds(1.5f);
+
+        SpawnEnemyWave(currentWaveIndicator - 1);
+        yield return new WaitForSeconds(1f);
+        ChangeState(CombatState.PLAYER_PHASE);
     }
 
     void StartPlayerPhase()
@@ -302,7 +362,15 @@ public class CombatSystem : MonoBehaviour
 
         if (enemyTeam.All(u => u.isDead))
         {
-            ChangeState(CombatState.WON);
+            if (currentWaveIndicator < waves.Count)
+            {
+                ChangeState(CombatState.NEXT_WAVE);
+            }
+            else
+            {
+                ChangeState(CombatState.WON);
+            }
+                
             return true;
         }
 
@@ -316,7 +384,7 @@ public class CombatSystem : MonoBehaviour
 
     private void WonPhase()
     {
-        Debug.Log("Battle won");
+        Debug.Log("All waves cleared, battle won");
     }
 
     private void Update()
