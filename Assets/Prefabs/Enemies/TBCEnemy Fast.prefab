@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2525129404466535513}
   - component: {fileID: 5987853424956624741}
   m_Layer: 0
-  m_Name: TBCEnemy 1
+  m_Name: TBCEnemy Fast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

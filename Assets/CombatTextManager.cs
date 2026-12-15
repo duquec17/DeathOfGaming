@@ -12,6 +12,7 @@ public class CombatTextManager : MonoBehaviour
     [Header("UI Text Elements")]
     public TMP_Text phaseText;
     public TMP_Text lastActionText;
+    public TMP_Text waveText;
 
     [Header("UI Text Slots (Match Spawn Order)")]
     public TMP_Text[] dialogueText; // Holds combatText (0-3)
@@ -19,7 +20,9 @@ public class CombatTextManager : MonoBehaviour
 
     public void InitializeStatusUI()
     {
+        // Fills in start up text bc it normally waits for phase changes
         List<Unit> team = combatSystem.playerTeam;
+        waveText.text = $"Wave \n{combatSystem.currentWaveIndex + 1} / {combatSystem.waves.Count}";
 
         // Spawn Player Units at locations
         for (int i = 0; i < dialogueText.Length; i++)
@@ -108,6 +111,10 @@ public class CombatTextManager : MonoBehaviour
             case CombatState.EXECUTION_PHASE:
                 phaseText.text = "Phase: Combat Execution";
                 break;
+
+            case CombatState.NEXT_WAVE:
+                waveText.text = $"Wave\n{combatSystem.currentWaveIndex + 1} / {combatSystem.waves.Count}";
+                break;
         }
     }
 
@@ -134,5 +141,9 @@ public class CombatTextManager : MonoBehaviour
         }
     }
 
+    // Populate action text with which party member turn it is during player turn action
+    private void UpdateCurrentActionText()
+    {
 
+    }
 }

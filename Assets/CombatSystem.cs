@@ -41,10 +41,10 @@ public class CombatSystem : MonoBehaviour
     public Transform playerBattleStation;
     public Transform enemyBattleStation;
 
-    // Track number of player actions
+    // Tracker(s) of player actions
     private List<CombatAction> actionQueue = new List<CombatAction>();
     public int currentPlayerIndex;
-    public int currentWaveIndicator = 1;
+    public int currentWaveIndex;
 
     // Start is called before the first frame update
     void Start()
@@ -76,8 +76,8 @@ public class CombatSystem : MonoBehaviour
         }
 
         // Spawn Enemy Units at locations
-        currentWaveIndicator = 1;
-        SpawnEnemyWave(currentWaveIndicator - 1);
+        currentWaveIndex = 0;
+        SpawnEnemyWave(currentWaveIndex);
         /* for (int i = 0; i < enemyPrefabs.Count; i++)
         {
             if (i >= enemySpawnPoints.Length) break;
@@ -170,13 +170,13 @@ public class CombatSystem : MonoBehaviour
     IEnumerator TransitionToNextWave()
     {
         actionQueue.Clear();
-        currentWaveIndicator++;
-        Debug.Log($"Wave {currentWaveIndicator} incoming");
 
         yield return new WaitForSeconds(1.5f);
 
-        SpawnEnemyWave(currentWaveIndicator - 1);
+        SpawnEnemyWave(currentWaveIndex);
+        
         yield return new WaitForSeconds(1f);
+
         ChangeState(CombatState.PLAYER_PHASE);
     }
 
@@ -192,6 +192,7 @@ public class CombatSystem : MonoBehaviour
         NextPlayer();
     }
 
+    // Logic for switching to next party member and when to switch to enemy turn
     void NextPlayer()
     {
         combatUI.actionMenuPanel.SetActive(true);
@@ -215,7 +216,7 @@ public class CombatSystem : MonoBehaviour
 
         Unit activePlayer = playerTeam[currentPlayerIndex];
 
-        Debug.Log($"Player Phase: Select action for {activePlayer.name}");
+        Debug.Log($"Select action for {activePlayer.name}");
     }
 
     public void OnplayerActionChosen(string actionType, Unit target)
@@ -362,7 +363,9 @@ public class CombatSystem : MonoBehaviour
 
         if (enemyTeam.All(u => u.isDead))
         {
-            if (currentWaveIndicator < waves.Count)
+            currentWaveIndex++; // 0 -> 1
+
+            if (currentWaveIndex < waves.Count)
             {
                 ChangeState(CombatState.NEXT_WAVE);
             }
