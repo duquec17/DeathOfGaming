@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.PackageManager;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum CombatState { START, PLAYER_PHASE, ENEMY_PHASE, EXECUTION_PHASE, NEXT_WAVE, WON, LOST}
 
@@ -383,6 +384,9 @@ public class CombatSystem : MonoBehaviour
     private void LostPhase()
     {
         Debug.Log("Battle lost");
+
+        // Switch back to town scene to progress player death loop
+        SceneManager.LoadScene("TownV2");
     }
 
     private void WonPhase()

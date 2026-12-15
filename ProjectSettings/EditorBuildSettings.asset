@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/TownV2.unity
     guid: 4dbc3edc47e74684999fdb073ac14cd2
+  - enabled: 1
+    path: Assets/Scenes/KnightCombat.unity
+    guid: 59ad7d06df0a25e41b8fa51105e7318e
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: d963095d633e53049a806fad5ab12168, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: a214180cd112e30439abeede038122dc, type: 3}
